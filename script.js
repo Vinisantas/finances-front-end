@@ -1,0 +1,111 @@
+const formReceita = document.getElementById("form-receita");
+
+    formReceita.addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const form = new FormData(formReceita);
+      const payload = {
+        valor: parseFloat(form.get("valor")),
+        categoria: form.get("categoria"),
+        descricao: form.get("descricao")
+      };
+
+      try {
+        const response = await fetch("http://localhost:8000/receita", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        alert(result.mensagem);
+
+        formReceita.reset(); // limpa o formulário
+        carregarTransacoes(); // atualiza a lista automaticamente
+      } catch (error) {
+        console.error("Erro ao adicionar receita:", error);
+        alert("Erro ao adicionar receita.");
+      }
+    });
+
+
+    const formDespesa = document.getElementById("form-despesa");
+
+    formDespesa.addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const form = new FormData(formDespesa);
+      const payload = {
+        valor: parseFloat(form.get("valor")),
+        categoria: form.get("categoria"),
+        descricao: form.get("descricao")
+      };
+
+      try {
+        const response = await fetch("http://localhost:8000/despesa", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        alert(result.mensagem);
+
+        formDespesa.reset(); // limpa o formulário
+        carregarTransacoes(); // atualiza a lista automaticamente
+      } catch (error) {
+        console.error("Erro ao adicionar despesa:", error);
+        alert("Erro ao adicionar despesa.");
+      }
+    });
+
+    async function carregarTransacoes() {
+      try {
+        const res = await fetch("http://localhost:8000/transacoes");
+        const data = await res.json();
+
+        const lista = document.getElementById("lista-transacoes");
+        lista.innerHTML = "";
+
+        if (data.transacoes.length === 0) {
+          lista.innerHTML = "<p>Nenhuma transação registrada.</p>";
+          return;
+        }
+
+        data.transacoes.forEach((t) => {
+          const item = document.createElement("div");
+          item.textContent = `${t.tipo.toUpperCase()} | R$${parseFloat(t.valor).toFixed(2)} |${t.categoria} | ${t.descricao} | ${t.data}`;
+          lista.appendChild(item);
+        });
+      } catch (error) {
+        console.error("Erro ao carregar transações:", error);
+        document.getElementById("lista-transacoes").textContent = "Erro ao carregar dados.";
+      }
+    }
+
+    async function carregaSaldo() {
+      try {
+        const res = await fetch("http://localhost:8000/saldo");
+        const extrato = await res.json();
+
+        const saldo = document.getElementById("exibe-saldo");
+        saldo.innerHTML = "";
+
+        if (extrato.saldo === undefined || extrato.saldo === null) {
+          saldo.innerHTML = "<p>Nenhuma transação registrada.</p>";
+          return;
+        }
+
+        const item = document.createElement("div");
+        item.textContent = `R$ ${parseFloat(extrato.saldo).toFixed(2)}`;
+        saldo.appendChild(item);
+      } catch (error) {
+        console.error("Erro ao carregar saldo:", error);
+        document.getElementById("exibe-saldo").textContent = "Erro ao carregar saldo.";
+      }
+    }
+
+
+    // Carregar ao abrir a página
+    carregaSaldo();
+    carregarTransacoes();
